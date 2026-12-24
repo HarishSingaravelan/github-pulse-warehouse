@@ -20,3 +20,18 @@ jobs:
       - run: python tasks.py lint
       # Runs ingestion and `dbt build` on made-up data, good and bad.
       - run: python tasks.py test
+  terraform:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    defaults:
+      run:
+        working-directory: terraform
+    steps:
+      - uses: actions/checkout@v4
+      - uses: hashicorp/setup-terraform@v3
+        with:
+          terraform_version: "1.17.3"
+      # Checks the code only. No login, so it cannot create anything.
+      - run: terraform init -backend=false -input=false
+      - run: terraform fmt -check
+      - run: terraform validate

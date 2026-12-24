@@ -11,10 +11,11 @@ DBT = [PY, "-c", "from dbt.cli.main import cli; cli()"]
 FLUFF = [PY, "-m", "sqlfluff"]
 TASKS = {
     "ingest": [[PY, "ingest/ingest.py"]],
+    "history": [[PY, "snapshot_history.py"]],
     "build": [[*DBT, "build"]],
     "freshness": [[*DBT, "source", "freshness"]],
     "docs": [[*DBT, "docs", "generate"]],
-    "test": [[PY, "-m", "pytest", "-q"]],
+    "test": [[PY, "-m", "pytest", "-q", "-n", "3"]],
     "lint": [[PY, "-m", "ruff", "check", "."], [*FLUFF, "lint", "models", "tests"]],
 }
 
@@ -23,5 +24,7 @@ if __name__ == "__main__":
         sys.exit(f"Tasks: {', '.join(TASKS)}")
     (ROOT / "data").mkdir(exist_ok=True)
     env = {**os.environ, "DBT_PROFILES_DIR": str(ROOT), "PYTHONUTF8": "1"}
+    if sys.argv[1] == "lint":
+        env["PULSE_DB"] = ":memory:"  # DuckDB allows one writer; do not block a build
     codes = [subprocess.call(c + sys.argv[2:], cwd=ROOT, env=env) for c in TASKS[sys.argv[1]]]
     sys.exit(max(codes))

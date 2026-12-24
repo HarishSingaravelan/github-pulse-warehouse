@@ -5,3 +5,4 @@ sqlfluff==4.6.1
 sqlfluff-templater-dbt==4.6.1
 ruff==0.17.8
 pytest>=8
+pytest-xdist>=3.6

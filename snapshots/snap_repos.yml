@@ -1,0 +1,14 @@
+version: 2
+snapshots:
+  - name: snap_repos
+    description: >
+      Repo names over time (SCD Type 2), as dbt sees them once per day. When a name
+      changes, dbt closes the old row and opens a new one. A repo renamed twice in one
+      day shows only its last name; dim_repo does not have that gap.
+    relation: ref('int_repos_current')
+    config:
+      schema: snapshots
+      unique_key: repo_id
+      strategy: check
+      check_cols: [repo_name]
+      updated_at: last_seen_at

@@ -34,11 +34,14 @@ def event(n: int, day: str, hour: int, repo_name: str) -> dict:
     }
 
 
-def build(out: Path, bad: bool = False) -> int:
+def build(out: Path, bad: bool = False, skip: tuple = ()) -> int:
+    """skip holds (day, hour) pairs to leave out, to imitate a late file."""
     rows = 0
     # Repo 1 is renamed between the two days.
     for day, name in [("2026-01-01", "org/old-name"), ("2026-01-02", "org/new-name")]:
         for hour in (0, 13):
+            if (day, hour) in skip:
+                continue
             events = [event(n, day, hour, name) for n in range(40)]
             if bad and day == "2026-01-02" and hour == 13:
                 events[0]["repo"] = None

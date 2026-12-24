@@ -1,0 +1,14 @@
+version: 2
+models:
+  - name: int_repo_versions
+    description: One row per period in which a repo kept the same name.
+    columns:
+      - name: repo_id
+        data_tests: [not_null]
+      - name: valid_from
+        data_tests: [not_null]
+  - name: int_repos_current
+    description: The latest name of each repo as of a given day. Feeds the snapshot.
+    columns:
+      - name: repo_id
+        data_tests: [unique, not_null]
