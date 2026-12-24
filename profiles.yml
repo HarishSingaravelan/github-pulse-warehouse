@@ -1,6 +1,7 @@
-# No secrets here. Snowflake credentials will come from environment variables.
+# No secrets here. The Snowflake account name and the path to the key come from
+# environment variables. Pick the warehouse with PULSE_TARGET (dev or snowflake).
 github_pulse:
-  target: dev
+  target: "{{ env_var('PULSE_TARGET', 'dev') }}"
   outputs:
     dev:
       type: duckdb
@@ -8,3 +9,14 @@ github_pulse:
       threads: 4
       settings:
         TimeZone: UTC
+    snowflake:
+      type: snowflake
+      account: "{{ env_var('PULSE_SF_ACCOUNT', '') }}"
+      user: GITHUB_PULSE_SVC
+      private_key_path: "{{ env_var('PULSE_SF_KEY', '') }}"
+      role: GITHUB_PULSE_ROLE
+      warehouse: GITHUB_PULSE_WH
+      database: GITHUB_PULSE
+      schema: "{{ env_var('PULSE_SF_SCHEMA', 'dbt') }}"
+      threads: 4
+      query_tag: github-pulse dbt

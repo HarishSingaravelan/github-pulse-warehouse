@@ -1,6 +1,8 @@
 version: 2
 sources:
   - name: github_archive
+    # Snowflake reads a loaded table; DuckDB reads the Parquet files directly.
+    schema: "{{ env_var('PULSE_SF_RAW', 'raw') if target.type == 'snowflake' else 'github_archive' }}"
     description: >
       Public GitHub events from gharchive.org, one Parquet file per hour, landed by
       ingest/ingest.py. The feed is partial: some hours contain no PushEvents at all.

@@ -17,7 +17,25 @@ RAW = Path(os.environ.get("PULSE_RAW", ROOT / "data" / "raw" / "events"))
 DB = Path(os.environ.get("PULSE_DB", ROOT / "data" / "warehouse.duckdb"))
 
 
+def last_day_in_snowflake() -> str:
+    from snowflake.connector.errors import ProgrammingError
+
+    from load_snowflake import connect
+
+    schema = os.environ.get("PULSE_SF_SCHEMA", "dbt")
+    sql = f"select to_varchar(max(last_seen_at)::date) from {schema}_snapshots.snap_repos"
+    with connect() as con, con.cursor() as cur:
+        try:
+            return cur.execute(sql).fetchone()[0] or ""
+        except ProgrammingError as e:
+            if e.errno == 2003:  # the snapshot table does not exist yet
+                return ""
+            raise
+
+
 def last_day_covered() -> str:
+    if os.environ.get("PULSE_TARGET") == "snowflake":
+        return last_day_in_snowflake()
     if not DB.exists():
         return ""
     with duckdb.connect(str(DB), read_only=True) as con:

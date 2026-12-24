@@ -11,12 +11,19 @@ DBT = [PY, "-c", "from dbt.cli.main import cli; cli()"]
 FLUFF = [PY, "-m", "sqlfluff"]
 TASKS = {
     "ingest": [[PY, "ingest/ingest.py"]],
+    "load": [[PY, "load_snowflake.py"]],
     "history": [[PY, "snapshot_history.py"]],
     "build": [[*DBT, "build"]],
+    "compare": [[PY, "compare_warehouses.py"]],
     "freshness": [[*DBT, "source", "freshness"]],
     "docs": [[*DBT, "docs", "generate"]],
     "test": [[PY, "-m", "pytest", "-q", "-n", "3"]],
-    "lint": [[PY, "-m", "ruff", "check", "."], [*FLUFF, "lint", "models", "tests"]],
+    # The same SQL must be valid on both databases.
+    "lint": [
+        [PY, "-m", "ruff", "check", "."],
+        [*FLUFF, "lint", "models", "tests"],
+        [*FLUFF, "lint", "models", "tests", "--dialect", "snowflake"],
+    ],
 }
 
 if __name__ == "__main__":

@@ -20,12 +20,19 @@ jobs:
       - run: python tasks.py lint
       # Runs ingestion and `dbt build` on made-up data, good and bad.
       - run: python tasks.py test
+      # Checks the Snowflake settings without a login. The real run is described in the README.
+      - run: dbt parse --profiles-dir .
+        env:
+          PULSE_TARGET: snowflake
   terraform:
     runs-on: ubuntu-latest
     timeout-minutes: 10
+    strategy:
+      matrix:
+        part: [snowflake, s3]
     defaults:
       run:
-        working-directory: terraform
+        working-directory: terraform/${{ matrix.part }}
     steps:
       - uses: actions/checkout@v4
       - uses: hashicorp/setup-terraform@v3

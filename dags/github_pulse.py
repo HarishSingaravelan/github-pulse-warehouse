@@ -3,6 +3,7 @@
 Settings come from the environment:
   PULSE_HOME       path to this repo
   PULSE_PYTHON     Python that has dbt installed (kept apart from Airflow's own packages)
+  PULSE_TARGET     dev (DuckDB, the default) or snowflake, which adds a load step
   PULSE_ALERT_URL  optional webhook, for example Slack; failures are always logged
 """
 
@@ -52,4 +53,9 @@ with DAG(
     # a failure, so bad data stops here and does not reach the marts.
     build = BashOperator(task_id="build", bash_command=f"{run} build")
 
-    ingest >> snapshot >> build
+    if os.environ.get("PULSE_TARGET") == "snowflake":
+        load = BashOperator(task_id="load", bash_command=f"{run} load")
+        ingest >> load >> snapshot
+    else:
+        ingest >> snapshot
+    snapshot >> build

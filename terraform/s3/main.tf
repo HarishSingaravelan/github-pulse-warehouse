@@ -1,7 +1,7 @@
 # S3 landing bucket and the read-only role Snowflake uses to load from it.
 #
 # NEVER APPLIED. This has only been checked with `terraform validate`. Applying it
-# creates billable S3 storage and needs a Snowflake account.
+# creates billable S3 storage. The live setup is in ../snowflake and does not use S3.
 
 terraform {
   required_version = ">= 1.9"
@@ -61,14 +61,6 @@ resource "snowflake_storage_integration_aws" "s3" {
   storage_aws_role_arn      = local.role_arn
   storage_allowed_locations = ["s3://${local.bucket}/events/"]
   enabled                   = true
-}
-
-resource "snowflake_warehouse" "xs" {
-  name                = "GITHUB_PULSE_WH"
-  warehouse_size      = "XSMALL"
-  auto_suspend        = 60 # seconds
-  auto_resume         = "true"
-  initially_suspended = true
 }
 
 data "aws_iam_policy_document" "trust" {
