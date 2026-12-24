@@ -1,0 +1,25 @@
+version: 2
+sources:
+  - name: github_archive
+    description: >
+      Public GitHub events from gharchive.org, one Parquet file per hour, landed by
+      ingest/ingest.py. The feed is partial: some hours contain no PushEvents at all.
+    tables:
+      - name: events
+        description: One row per public GitHub event.
+        config:
+          meta:
+            external_location: "read_parquet('{{ env_var('PULSE_RAW', 'data/raw/events') }}/**/*.parquet', hive_partitioning = true)"
+          loaded_at_field: created_at
+          freshness:
+            warn_after: {count: 2, period: day}
+            error_after: {count: 7, period: day}
+        columns:
+          - name: event_id
+            data_tests: [unique, not_null]
+          - name: created_at
+            data_tests: [not_null]
+          - name: repo_id
+            data_tests: [not_null]
+          - name: actor_id
+            data_tests: [not_null]

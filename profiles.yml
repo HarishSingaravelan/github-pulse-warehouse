@@ -1,0 +1,10 @@
+# No secrets here. Snowflake credentials will come from environment variables.
+github_pulse:
+  target: dev
+  outputs:
+    dev:
+      type: duckdb
+      path: "{{ env_var('PULSE_DB', 'data/warehouse.duckdb') }}"
+      threads: 4
+      settings:
+        TimeZone: UTC

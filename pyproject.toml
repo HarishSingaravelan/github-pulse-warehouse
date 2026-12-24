@@ -1,0 +1,10 @@
+[tool.pytest.ini_options]
+testpaths = ["tests_py"]
+pythonpath = ["tests_py"]
+
+[tool.ruff]
+line-length = 100
+extend-exclude = ["target"]
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "UP", "B"]

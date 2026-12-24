@@ -1,0 +1,43 @@
+version: 2
+models:
+  - name: stg_github__events
+    description: Cleaned GitHub events, one row per event.
+    columns:
+      - name: event_id
+        description: Primary key.
+        data_tests: [unique, not_null]
+      - name: event_type
+        data_tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values:
+                  - CommitCommentEvent
+                  - CreateEvent
+                  - DeleteEvent
+                  - DiscussionEvent
+                  - ForkEvent
+                  - GollumEvent
+                  - IssueCommentEvent
+                  - IssuesEvent
+                  - MemberEvent
+                  - PublicEvent
+                  - PullRequestEvent
+                  - PullRequestReviewCommentEvent
+                  - PullRequestReviewEvent
+                  - PushEvent
+                  - ReleaseEvent
+                  - WatchEvent
+              config:
+                severity: warn  # GitHub can add a type; that should not stop the load
+      - name: event_at
+        data_tests: [not_null]
+      - name: repo_id
+        description: Stable ID. Use this as the key, because repo_name can change.
+        data_tests: [not_null]
+      - name: repo_name
+        data_tests: [not_null]
+      - name: actor_id
+        data_tests: [not_null]
+      - name: item_number
+        description: Pull request or issue number. Null for other event types.
